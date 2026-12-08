@@ -58,16 +58,19 @@ def run_research(request: ResearchRequest):
         "temperature": request.temperature,
     })
 
-    if not request.no_cache:
-        cache.store(request.topic, {
-            "report":result["report"],
-            "urls":result["urls"],
-            "retrieved_chunks": result["retrieved_chunks"],
-        })
-
-    return ResearchResponse(
+    ## Validate before caching, so nothing invalid can ever be stored or served
+    response = ResearchResponse(
         report=result["report"],
         urls=result["urls"],
         retrieved_chunks=result["retrieved_chunks"] if request.debug else None,
         cached=False,
     )
+
+    if not request.no_cache:
+        cache.store(request.topic, {
+            "report": response.report,
+            "urls": response.urls,
+            "retrieved_chunks": result["retrieved_chunks"],
+        })
+
+    return response
