@@ -3,6 +3,7 @@ import time
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from vectorstore import store_chunks, query_chunks
+from agents.content import extract_text
 
 load_dotenv()
 
@@ -54,4 +55,4 @@ def synthesis_node(state: dict) -> dict:
      response=llm.invoke(prompt)
      print(f"[timing] gemini: {time.time() - t:.1f}s", flush=True)
      
-     return {"report": response.content, "retrieved_chunks": relevant_chunks}
+     return {"report": extract_text(response.content), "retrieved_chunks": relevant_chunks}
