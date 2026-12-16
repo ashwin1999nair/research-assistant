@@ -15,7 +15,6 @@ class ResearchRequest(BaseModel):
     chunk_size: int = Field(default=500, ge=100, le=4000)
     chunk_overlap: int = Field(default=50, ge=0, le=500)
     n_results: int = Field(default=10, ge=1, le=50)
-    temperature: float = Field(default=0.3, ge=0.0, le=2.0)
 
     @field_validator("topic")
     @classmethod
@@ -55,7 +54,6 @@ def run_research(request: ResearchRequest):
         "chunk_size": request.chunk_size,
         "chunk_overlap": request.chunk_overlap,
         "n_results": request.n_results,
-        "temperature": request.temperature,
     })
 
     ## Validate before caching, so nothing invalid can ever be stored or served

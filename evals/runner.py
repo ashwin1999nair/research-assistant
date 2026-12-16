@@ -38,7 +38,7 @@ def run_case(case: dict, api_url: str, timeout: int, cfg: dict) -> dict:
     """
     Call the API for one case and build the result dict the scorers expect.
 
-    cfg holds the pipeline config (chunk_size, n_results, temperature, etc.)
+    cfg holds the pipeline config (chunk_size, n_results, etc.)
     and is unpacked into the request body.
 
     The API returns report / urls / retrieved_chunks. We add latency_s and
@@ -223,7 +223,6 @@ def main():
     parser.add_argument("--chunk-size", type=int, default=500)
     parser.add_argument("--chunk-overlap", type=int, default=50)
     parser.add_argument("--n-results", type=int, default=10)
-    parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--no-mlflow", action="store_true",
                         help="Skip MLflow logging")
     args = parser.parse_args()
@@ -246,7 +245,6 @@ def main():
         "chunk_size": args.chunk_size,
         "chunk_overlap": args.chunk_overlap,
         "n_results": args.n_results,
-        "temperature": args.temperature,
     }
 
     run_meta = {

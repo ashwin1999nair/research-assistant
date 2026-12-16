@@ -14,7 +14,6 @@ class AgentState(TypedDict):
     chunk_size: int
     chunk_overlap: int
     n_results: int
-    temperature: float
 
 def build_graph():
     graph=StateGraph(AgentState)
