@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from typing import Optional
 from graph.workflow import build_graph
 import cache
@@ -8,6 +8,8 @@ app=FastAPI()
 graph=build_graph()
 
 class ResearchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     topic: str = Field(min_length=3, max_length=200)
     debug: bool = False
     no_cache: bool = False
