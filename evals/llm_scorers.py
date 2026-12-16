@@ -22,12 +22,12 @@ from langchain_google_genai import ChatGoogleGenerativeAI
  
 load_dotenv()
 
-# The judge was previously pinned to temperature=0 so verdicts were
-# deterministic and differences between runs could be attributed to the
-# retrieval config rather than judge variance. Sampling parameters are now
-# ignored model-side, so that guarantee is gone: identical inputs can score
-# differently between runs. Any comparison across runs now carries judge
-# noise that is not separated from the signal.
+# The judge was previously pinned to temperature=0 so verdicts were as
+# close to deterministic as the API allowed, and differences between runs
+# could be attributed to the retrieval config rather than judge variance.
+# Sampling parameters are now ignored model-side, so that is gone:
+# identical inputs can score differently between runs. Any comparison across
+# runs now carries judge noise that is not separated from the signal.
 judge = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash",
     google_api_key=os.getenv("GEMINI_API_KEY"),
