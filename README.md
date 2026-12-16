@@ -164,6 +164,8 @@ This has two consequences for evaluation. First, the September MLflow results un
 
 Direct dependencies are pinned in `requirements.txt` and `requirements-ui.txt`; transitive dependencies are not. `evals/runner.py` additionally needs `mlflow`, which is not in `requirements.txt` because it never runs in the container.
 
+Known gap, not resolved: the development venv runs Python 3.12, while CI and both Dockerfiles use Python 3.11. Because of this mismatch, `numpy` is pinned to 2.4.6, below the 2.5.1 originally installed, since numpy 2.5.1 requires Python 3.12. The local venv has been brought down to 2.4.6 to match the pin, but the two environments still run different Python versions.
+
 ---
 
 ## Evaluation
