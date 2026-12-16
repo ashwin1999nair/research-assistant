@@ -62,7 +62,7 @@ The retrieval step is doing real work: the combined text from five scraped pages
 | Chunking | LangChain `RecursiveCharacterTextSplitter` |
 | Embeddings | HuggingFace `sentence-transformers/all-MiniLM-L6-v2` (local, CPU) |
 | Vector store | ChromaDB |
-| Generation | Google Gemini 2.5 Flash |
+| Generation | Google Gemini 3.5 Flash |
 | API | FastAPI |
 | UI | Streamlit |
 | Evaluation | Custom harness + LLM-as-judge |
@@ -147,11 +147,22 @@ The pipeline's retrieval parameters are settable per request rather than hardcod
 | `chunk_size` | 500 | 100–4000 |
 | `chunk_overlap` | 50 | 0–500 |
 | `n_results` | 10 | 1–50 |
-| `temperature` | 0.3 | 0.0–2.0 |
 
 Two operational flags: `debug` returns the retrieved chunks alongside the report, and `no_cache` bypasses the semantic cache (the eval harness always sets it, so runs measure the pipeline rather than cache lookups).
 
 API keys are never baked into images. Locally they come from `.env` (gitignored, and excluded from the build context by `.dockerignore`); in the cloud they come from platform-managed secrets.
+
+---
+
+## Model and sampling
+
+Both Gemini clients, the synthesis agent and the eval judge, name `gemini-3.5-flash` explicitly with `thinking_level="medium"`. A model string is not a version pin: `gemini-2.5-flash` was retired on 1 December 2026, and requests naming it were silently rerouted to `gemini-3.5-flash-lite` with minimal thinking, with no error and no 404. The eval judge was affected too, so any eval run between 1 December and commit `f7d7564` was scored by `gemini-3.5-flash-lite` with minimal thinking.
+
+Sampling parameters (`temperature`, `top_p`, `top_k`) are deprecated and ignored model-side on current Gemini models, and future models are expected to reject them with HTTP 400. `temperature` has been removed from the API, the graph state and the eval runner.
+
+This has two consequences for evaluation. First, the September MLflow results under [Results](#results) and [What the comparison showed](#what-the-comparison-showed) were measured on a version where `temperature` still worked and the judge was pinned to `temperature=0`; they are not comparable with any new run. Second, the judge can no longer be made deterministic. `temperature=0` was what made the judge's verdicts as close to deterministic as the API allowed; with sampling ignored, scores can vary between runs, so any cross-run comparison now carries judge variance that is not separated from the signal. A `seed` parameter exists in langchain-google-genai 4.3.1 and reaches the request config, but whether the model honours it has not been verified, and it is not set.
+
+Direct dependencies are pinned in `requirements.txt` and `requirements-ui.txt`; transitive dependencies are not. `evals/runner.py` additionally needs `mlflow`, which is not in `requirements.txt` because it never runs in the container.
 
 ---
 
@@ -190,7 +201,7 @@ python -m evals.runner --only adversarial   # one category
 
 ### Results
 
-Latest full run (`chunk_size=1000`, `n_results=5`, `temperature=0`):
+Latest full run, September 2026 (`chunk_size=1000`, `n_results=5`). Not comparable with newer runs; see [Model and sampling](#model-and-sampling):
 
 | Metric | Value |
 |---|---|
