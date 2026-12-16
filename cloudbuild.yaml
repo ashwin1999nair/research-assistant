@@ -10,9 +10,9 @@
 steps:
 - name: gcr.io/cloud-builders/docker
   args: [build, -f, Dockerfile.api,
-         -t, europe-west1-docker.pkg.dev/research-pubsub-demo/research-images/research-api:v3,
+         -t, europe-west1-docker.pkg.dev/research-pubsub-demo/research-images/research-api:v4,
          -t, "europe-west1-docker.pkg.dev/research-pubsub-demo/research-images/research-api:${_SHORT_SHA}",
          .]
 images:
-- europe-west1-docker.pkg.dev/research-pubsub-demo/research-images/research-api:v3
+- europe-west1-docker.pkg.dev/research-pubsub-demo/research-images/research-api:v4
 - europe-west1-docker.pkg.dev/research-pubsub-demo/research-images/research-api:${_SHORT_SHA}
