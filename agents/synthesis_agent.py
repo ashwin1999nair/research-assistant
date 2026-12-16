@@ -17,11 +17,9 @@ def synthesis_node(state: dict) -> dict:
      chunk_size=state.get("chunk_size", 500)
      chunk_overlap=state.get("chunk_overlap", 50)
      n_results=state.get("n_results", 10)
-     temperature=state.get("temperature", 0.3)
 
-     ## Built per request so temperature is configurable
-     llm = ChatGoogleGenerativeAI(model='gemini-2.5-flash',google_api_key=os.getenv("GEMINI_API_KEY"),
-         temperature=temperature,max_retries=3,)
+     llm = ChatGoogleGenerativeAI(model='gemini-3.5-flash',google_api_key=os.getenv("GEMINI_API_KEY"),
+         thinking_level="medium",max_retries=3,)
      ## Store Collection in ChromaDB
      t = time.time()
      collection = store_chunks(scraped, topic, chunk_size=chunk_size, chunk_overlap=chunk_overlap)

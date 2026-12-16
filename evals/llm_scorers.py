@@ -21,13 +21,17 @@ from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
  
 load_dotenv()
- 
-# temperature=0: the judge answers yes/no questions with correct answers.
-# Randomness here is pure noise on top of the signal we want to measure.
+
+# The judge was previously pinned to temperature=0 so verdicts were
+# deterministic and differences between runs could be attributed to the
+# retrieval config rather than judge variance. Sampling parameters are now
+# ignored model-side, so that guarantee is gone: identical inputs can score
+# differently between runs. Any comparison across runs now carries judge
+# noise that is not separated from the signal.
 judge = ChatGoogleGenerativeAI(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash",
     google_api_key=os.getenv("GEMINI_API_KEY"),
-    temperature=0,
+    thinking_level="medium",
 )
 
 MAX_CLAIMS=30          # cap the verify prompt size
