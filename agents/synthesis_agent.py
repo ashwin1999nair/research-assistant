@@ -3,9 +3,11 @@ import time
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from vectorstore import store_chunks, query_chunks
-from agents.content import extract_text
+from agents.content import extract_text, model_log_line
 
 load_dotenv()
+
+MODEL = "gemini-3.5-flash"
 
 def synthesis_node(state: dict) -> dict:
      """Reads scraped pages and topic from state. Stores chunks in ChromaDB. Queries for relevant chunks.
@@ -18,7 +20,7 @@ def synthesis_node(state: dict) -> dict:
      chunk_overlap=state.get("chunk_overlap", 50)
      n_results=state.get("n_results", 10)
 
-     llm = ChatGoogleGenerativeAI(model='gemini-3.5-flash',google_api_key=os.getenv("GEMINI_API_KEY"),
+     llm = ChatGoogleGenerativeAI(model=MODEL,google_api_key=os.getenv("GEMINI_API_KEY"),
          thinking_level="medium",max_retries=3,)
      ## Store Collection in ChromaDB
      t = time.time()
@@ -52,5 +54,6 @@ def synthesis_node(state: dict) -> dict:
      t = time.time()
      response=llm.invoke(prompt)
      print(f"[timing] gemini: {time.time() - t:.1f}s", flush=True)
+     print(model_log_line(MODEL, response), flush=True)
      
      return {"report": extract_text(response.content), "retrieved_chunks": relevant_chunks}

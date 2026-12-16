@@ -20,3 +20,23 @@ def extract_text(content) -> str:
     if not text.strip():
         raise ValueError("LLM response contained no text")
     return text
+
+
+def model_log_line(requested: str, response) -> str:
+    """Returns one log line comparing the model we asked for with the model
+    Gemini reports having used, so a silent reroute shows up in the logs.
+
+    langchain-google-genai puts the API's model_version in
+    response.response_metadata["model_name"], and omits the key when the
+    version is missing or empty. Never raises: a missing or odd-shaped field
+    is logged as MISSING rather than breaking the request."""
+    try:
+        metadata = getattr(response, "response_metadata", None)
+        returned = metadata.get("model_name") if isinstance(metadata, dict) else None
+    except Exception:
+        returned = None
+
+    if not isinstance(returned, str) or not returned.strip():
+        return f"[model] requested={requested} returned=MISSING (no model_name in response metadata)"
+    flag = "" if returned == requested else "  MISMATCH"
+    return f"[model] requested={requested} returned={returned}{flag}"
