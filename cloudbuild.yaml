@@ -1,0 +1,18 @@
+# Builds the API image from Dockerfile.api (not a buildpack: there is no
+# plain Dockerfile). Submit from the repo root with a clean working tree:
+#
+#   gcloud builds submit --region=europe-west1 --config=cloudbuild.yaml \
+#     --substitutions=_SHORT_SHA=$(git rev-parse --short=7 HEAD) .
+#
+# The image is tagged with both the release version and the short commit SHA
+# so any image can be traced back to the code in it. The SHA is passed in at
+# submit time because a file cannot contain the SHA of its own commit.
+steps:
+- name: gcr.io/cloud-builders/docker
+  args: [build, -f, Dockerfile.api,
+         -t, europe-west1-docker.pkg.dev/research-pubsub-demo/research-images/research-api:v3,
+         -t, europe-west1-docker.pkg.dev/research-pubsub-demo/research-images/research-api:${_SHORT_SHA},
+         .]
+images:
+- europe-west1-docker.pkg.dev/research-pubsub-demo/research-images/research-api:v3
+- europe-west1-docker.pkg.dev/research-pubsub-demo/research-images/research-api:${_SHORT_SHA}

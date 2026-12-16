@@ -1,0 +1,14 @@
+# Controls what `gcloud builds submit` uploads. Mirrors .gitignore, plus
+# local-only test artifacts, so the upload is explicit rather than relying
+# on gcloud's .gitignore fallback.
+venv/
+__pycache__/
+.env
+*.pyc
+.git/
+evals/results/
+evals/mlflow.db
+mlruns/
+
+.pytest_cache/
+/test_phase*.py
