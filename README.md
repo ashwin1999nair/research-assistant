@@ -156,7 +156,15 @@ API keys are never baked into images. Locally they come from `.env` (gitignored,
 
 ## Model and sampling
 
-Both Gemini clients, the synthesis agent and the eval judge, name `gemini-3.5-flash` explicitly with `thinking_level="medium"`. A model string is not a version pin: `gemini-2.5-flash` was retired on 1 December 2026, and requests naming it were silently rerouted to `gemini-3.5-flash-lite` with minimal thinking, with no error and no 404. The eval judge was affected too, so any eval run between 1 December and commit `f7d7564` was scored by `gemini-3.5-flash-lite` with minimal thinking.
+Both Gemini clients, the synthesis agent and the eval judge, state `gemini-3.5-flash` explicitly in code with `thinking_level="medium"`, rather than leaving the model to a default. That is not a pin. A Gemini model name is an alias the provider resolves at request time, and there is no mechanism to pin a specific model: the models API lists these models only under their alias names. On 1 December 2026, `gemini-2.5-flash` was retired and requests naming it were silently rerouted to `gemini-3.5-flash-lite` with minimal thinking, with no error and no 404. The eval judge was affected too, so any eval run between 1 December and commit `f7d7564` was scored by `gemini-3.5-flash-lite` with minimal thinking.
+
+As of 16 December 2026, requests naming `gemini-3.5-flash` are served by `gemini-3.6-flash`. Production logged:
+
+```
+[model] requested=gemini-3.5-flash returned=gemini-3.6-flash  MISMATCH
+```
+
+One observation cannot distinguish a deliberate alias from a gradual rollout or a reroute like the one on 1 December, so the cause is unknown. Every synthesis request now logs the requested and returned model names, so a mismatch is visible in Cloud Logging instead of silent. This makes a reroute observable, not prevented; it is the only available defence, since pinning is not possible. The eval judge names the same model but does not log the returned name.
 
 Sampling parameters (`temperature`, `top_p`, `top_k`) are deprecated and ignored model-side on current Gemini models, and future models are expected to reject them with HTTP 400. `temperature` has been removed from the API, the graph state and the eval runner.
 
@@ -165,6 +173,8 @@ This has two consequences for evaluation. First, the September MLflow results un
 Direct dependencies are pinned in `requirements.txt` and `requirements-ui.txt`; transitive dependencies are not. `evals/runner.py` additionally needs `mlflow`, which is not in `requirements.txt` because it never runs in the container.
 
 Known gap, not resolved: the development venv runs Python 3.12, while CI and both Dockerfiles use Python 3.11. Because of this mismatch, `numpy` is pinned to 2.4.6, below the 2.5.1 originally installed, since numpy 2.5.1 requires Python 3.12. The local venv has been brought down to 2.4.6 to match the pin, but the two environments still run different Python versions.
+
+Known gap, not resolved: the service has no logger. All timing output, including the `[model]` line, is printed to stdout, so these lines reach Cloud Logging with no severity rather than INFO. Switching to `logging` would mean changing every timing line in the service.
 
 ---
 
